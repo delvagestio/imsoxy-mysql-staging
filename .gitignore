@@ -20,12 +20,14 @@ migration_sql/patch_ba.sql
 !migration_sql/10_schema_*.sql
 storage/
 
-# Local AI agent tooling, skills, and session scratch files
+# Local AI agent tooling, notes, skills, and session scratch files
 .agents/
 .claude/
 .codex/
 .cursor/
 .ngodingpakeai/
+AI-Brain/
+AGY.md
 investigation.cany/
 skills-lock.json
 craft*.json

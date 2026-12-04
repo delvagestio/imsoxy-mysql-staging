@@ -98,7 +98,6 @@ Sistem manajemen operasional inbound berbasis web dan MariaDB/MySQL untuk mengel
 ├── scripts/                    # Skrip migrasi DB, lint, backfill media, sinkronisasi & cleanup QA
 ├── tests/                      # Unit test Node.js, QA audit, UAT 1000 skenario, & integrasi MySQL
 ├── docs/                       # Flowchart proses IMS (.png dan .vsdx editable)
-├── AI-Brain/                   # Spesifikasi arsitektur sistem & catatan rilis
 ├── Dockerfile                  # Multi-stage Docker build produksi
 ├── docker-compose.yml          # Orkestrasi MariaDB + MinIO + IMS App
 ├── .env.example                # Template variabel environment
