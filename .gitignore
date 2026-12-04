@@ -6,6 +6,7 @@ coverage/
 .DS_Store
 *.log
 .env*
+!.env.example
 migration_sql/01_*.sql
 migration_sql/02_*.sql
 migration_sql/03_*.sql
@@ -16,4 +17,25 @@ migration_sql/patch_ba.sql
 !migration_sql/07_schema_*.sql
 !migration_sql/08_schema_*.sql
 !migration_sql/09_schema_*.sql
+!migration_sql/10_schema_*.sql
 storage/
+
+# Local AI agent tooling, skills, and session scratch files
+.agents/
+.claude/
+.codex/
+.cursor/
+.ngodingpakeai/
+investigation.cany/
+skills-lock.json
+craft*.json
+feed*.json
+transcript.json
+usage.json
+inbox/
+capture/
+IMS SQL/
+reference/
+**/.obsidian/
+~$$*
+*.~vsdx

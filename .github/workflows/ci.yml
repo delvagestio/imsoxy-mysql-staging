@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - staging
+      - develop
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lint -> Typecheck -> Test -> Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      NODE_ENV: test
+      PORT: "5001"
+      LOG_LEVEL: silent
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_USER: ims_ci
+      DB_PASSWORD: ""
+      DB_NAME: ims_ci_test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: 1. Lint
+        run: npm run lint
+
+      - name: 2. Typecheck
+        run: npm run typecheck
+
+      - name: 3. Test
+        run: npm run test:ci
+
+      - name: 4. Build
+        run: npm run build

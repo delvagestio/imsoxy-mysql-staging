@@ -1,0 +1,2748 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+/* ==========================================================================
+   ANTI-"KEDIP" PORTAL LOGIN (v1.5.3)
+   Flag `data-oxy-authed` diset oleh /boot-session.js SEBELUM paint pertama
+   bila sesi login masih tersimpan. Efeknya: Portal Login tidak sempat tampil
+   lalu hilang saat halaman dimuat ulang / device bangun dari idle.
+   Flag dilepas di handleLogout() supaya Portal Login tetap bisa dibuka.
+   ========================================================================== */
+html[data-oxy-authed="1"] #loginSection {
+  display: none !important;
+}
+html[data-oxy-authed="1"] #appSection {
+  display: flex !important;
+}
+
+/* Sembunyikan Header, Sidebar & Footer utama saat Portal Login Stitch tampil */
+html:not([data-oxy-authed="1"]) body:has(#loginSection:not(.hidden)) > header.oxygen-ribbon,
+html:not([data-oxy-authed="1"]) body:has(#loginSection:not(.hidden)) > #sidebarBackdrop,
+html:not([data-oxy-authed="1"]) body:has(#loginSection:not(.hidden)) > #sidebarEdgeToggleBtn,
+html:not([data-oxy-authed="1"]) body:has(#loginSection:not(.hidden)) > #appSidebar,
+html:not([data-oxy-authed="1"]) body:has(#loginSection:not(.hidden)) > footer {
+  display: none !important;
+}
+
+/* ==========================================================================
+   STITCH PORTAL LOGIN UTILITIES (Desktop 018fcb539eaa43cdbc5ea90ec1336f80 &
+   Mobile 3584e0e762bb4812baeed5a2a9754a5b)
+   ========================================================================== */
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  user-select: none;
+}
+
+.blueprint-grid {
+  background-image: radial-gradient(rgba(0, 69, 199, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@keyframes pulse-subtle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.pulse-dot {
+  animation: pulse-subtle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: #0f172a;
+  position: relative;
+  min-height: 100vh;
+}
+
+/* ==========================================================================
+   LATAR BELAKANG HALAMAN UTAMA (v1.5.3)
+   Background hanya aktif pada section yang relevan:
+   - Body saat Beranda / Dashboard aktif (opsional via class .home-bg-active)
+   ========================================================================== */
+body.home-bg-active::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(135deg, rgba(15, 23, 42, 0.52) 0%, rgba(29, 35, 110, 0.40) 50%, rgba(0, 119, 216, 0.28) 100%),
+    url('background-ims-oxygen.jpg');
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  transform: translateZ(0);
+}
+
+body:has(#appSection:not(.hidden) #viewWelcomeHome:not(.hidden)) {
+  background-color: #f4f8fd;
+}
+
+.hero-glow {
+  background: radial-gradient(circle at top right, rgba(0, 119, 216, 0.14), transparent 70%);
+}
+
+.oxy-diagonal-stripes-light {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(0, 119, 216, 0.06),
+    rgba(0, 119, 216, 0.06) 2px,
+    transparent 2px,
+    transparent 6px
+  );
+}
+
+/* ==========================================================================
+   HEADER RIBBON UTAMA OXYGEN COMMERCE (Tanpa overflow:hidden agar Dropdown Aman)
+   ========================================================================== */
+.oxygen-ribbon {
+  background: rgba(255, 255, 255, 0.97);
+  position: relative;
+}
+
+.oxygen-ribbon-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.oxygen-ribbon-bg::before {
+  content: '';
+  position: absolute;
+  bottom: -85px;
+  left: 18%;
+  width: 290px;
+  height: 165px;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.06),
+    rgba(255, 255, 255, 0.06) 2px,
+    transparent 2px,
+    transparent 6px
+  );
+  border-radius: 50%;
+}
+
+.oxygen-arc {
+  width: 150px;
+  height: 75px;
+  border: 24px solid #0077d8;
+  border-top: 0;
+  border-radius: 0 0 150px 150px;
+  position: absolute;
+  right: 5%;
+  top: 10px;
+  pointer-events: none;
+  opacity: 0.95;
+}
+
+@media (max-width: 640px) {
+  .oxygen-arc {
+    width: 52px;
+    height: 26px;
+    border-width: 8px;
+    right: 6px;
+    top: 6px;
+    opacity: 0.3;
+  }
+}
+
+/* ==========================================================================
+   POIN 1: PORTAL LOGIN INTERAKTIF BERTEMA OXYGEN COMMERCE (TANPA LOGO BACKGROUND)
+   ========================================================================== */
+.oxy-login-card {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 24px 48px -12px rgba(15, 23, 42, 0.38),
+    0 0 0 1px rgba(0, 119, 216, 0.14);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease;
+}
+
+.oxy-login-card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 28px 56px -12px rgba(15, 23, 42, 0.46),
+    0 0 0 1px rgba(56, 189, 248, 0.32);
+}
+
+.oxy-login-header {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #141952 0%, #1d236e 52%, #0077d8 100%);
+  border-bottom: 3px solid #0077d8;
+}
+
+/* Tekstur garis diagonal lembut khas Oxygen Commerce di sudut kiri bawah header login */
+.oxy-login-header::before {
+  content: '';
+  position: absolute;
+  bottom: -65px;
+  left: -35px;
+  width: 210px;
+  height: 150px;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.07),
+    rgba(255, 255, 255, 0.07) 2px,
+    transparent 2px,
+    transparent 6px
+  );
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Lengkungan busur dekoratif khas Oxygen Commerce di sudut kanan atas header login */
+.oxy-login-header::after {
+  content: '';
+  position: absolute;
+  top: -36px;
+  right: -28px;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  border: 22px solid rgba(56, 189, 248, 0.22);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.oxy-login-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 20%, rgba(56, 189, 248, 0.18) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Interaksi Input & Tombol pada Portal Login */
+.oxy-login-input {
+  transition: all 0.2s ease;
+}
+
+.oxy-login-input:focus {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -4px rgba(0, 119, 216, 0.18);
+}
+
+.oxy-login-btn {
+  background: linear-gradient(135deg, #1d236e 0%, #153e90 60%, #0077d8 100%);
+  transition: all 0.22s ease;
+}
+
+.oxy-login-btn:hover {
+  background: linear-gradient(135deg, #151a54 0%, #1d236e 55%, #0062b3 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 20px -6px rgba(29, 35, 110, 0.45);
+}
+
+/* ==========================================================================
+   WELCOME CARD DI HALAMAN AWAL (BERANDA) — TRANSPARAN INTERAKTIF KHAS OXYGEN
+   ========================================================================== */
+.oxygen-welcome-card {
+  background: linear-gradient(
+    135deg,
+    rgba(20, 25, 82, 0.54) 0%,
+    rgba(29, 35, 110, 0.46) 55%,
+    rgba(0, 119, 216, 0.36) 100%
+  );
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.30);
+  box-shadow:
+    0 24px 48px -12px rgba(15, 23, 42, 0.38),
+    inset 0 1px 1px rgba(255, 255, 255, 0.22);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.oxygen-welcome-card:hover {
+  border-color: rgba(125, 211, 252, 0.45);
+  box-shadow:
+    0 28px 56px -12px rgba(15, 23, 42, 0.46),
+    0 0 24px -4px rgba(0, 119, 216, 0.28),
+    inset 0 1px 1px rgba(255, 255, 255, 0.28);
+}
+
+.oxygen-welcome-card::before {
+  content: '';
+  position: absolute;
+  right: -55px;
+  top: -75px;
+  width: 240px;
+  height: 240px;
+  border-radius: 9999px;
+  border: 34px solid rgba(0, 119, 216, 0.26);
+  pointer-events: none;
+  transition: transform 0.45s ease;
+}
+
+.oxygen-welcome-card:hover::before {
+  transform: scale(1.05) rotate(-4deg);
+}
+
+.oxygen-welcome-card::after {
+  content: '';
+  position: absolute;
+  bottom: -90px;
+  left: 8%;
+  width: 280px;
+  height: 160px;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.07),
+    rgba(255, 255, 255, 0.07) 2px,
+    transparent 2px,
+    transparent 6px
+  );
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.oxy-welcome-quick-card {
+  position: relative;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #d0e2f5;
+  box-shadow: 0 1px 3px rgba(11, 28, 48, 0.05);
+  transition: all 0.22s ease;
+}
+
+.oxy-welcome-quick-card:hover {
+  transform: translateY(-2px);
+  background: #ffffff;
+  border-color: #0077d8;
+  box-shadow: 0 12px 24px -6px rgba(0, 119, 216, 0.16);
+}
+
+.oxy-welcome-quick-card:active {
+  transform: translateY(0) scale(0.99);
+}
+
+
+/* ==========================================================================
+   KOMPONEN BERSAMA: BAR PENCARIAN + FILTER BEKU (STICKY)
+   - Desktop: menempel (sticky) di atas konten saat di-scroll.
+   - Smartphone: otomatis disembunyikan di balik tombol toggle agar tidak
+     menutupi isi tabel/daftar.
+   Dipakai oleh: Dashboard Monitoring Inbound & Proses Bongkar.
+   ========================================================================== */
+.compact-filter-panel {
+  position: sticky !important;
+  top: var(--oxy-sticky-top, 64px) !important;
+  z-index: 40 !important;
+  max-height: min(42vh, 320px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.monitor-filter-toggle {
+  /* Tampil hanya di layar smartphone; desktop cukup panel sticky. */
+  display: none;
+}
+@media (max-width: 640px) {
+  .monitor-filter-toggle {
+    display: flex !important;
+    position: sticky !important;
+    top: var(--oxy-sticky-top, 64px) !important;
+    z-index: 55 !important;
+    background-color: #ffffff !important;
+  }
+}
+
+.monitor-filter-toggle i:last-child {
+  transition: transform 0.2s ease;
+}
+
+.monitor-filter-toggle[aria-expanded="true"] i:last-child {
+  transform: rotate(180deg);
+}
+
+@media (max-width: 640px) {
+  .compact-filter-panel {
+    max-height: 25vh;
+    padding: 0.45rem !important;
+    border-radius: 0.8rem;
+  }
+  .compact-filter-panel > .grid,
+  .compact-filter-panel .grid:not(#unloadingProgressChecklist) {
+    gap: 0.35rem !important;
+  }
+  .compact-filter-panel label:not(.unl-filter-check-label) {
+    display: none !important;
+  }
+  .compact-filter-panel input:not([type="checkbox"]),
+  .compact-filter-panel select,
+  .compact-filter-panel button:not(#unloadingChecklistDropdownPanel button):not(#scheduleCalendarStatusDropdownMenu button):not(#btnCalMode_DAILY):not(#btnCalMode_WEEKLY):not(#btnCalMode_MONTHLY) {
+    padding-top: 0.35rem !important;
+    padding-bottom: 0.35rem !important;
+    font-size: 0.67rem !important;
+  }
+  #masterskuSearchFilter.compact-filter-panel {
+    max-height: min(60vh, 460px) !important;
+  }
+  #mobileScheduleFilterToggle.monitor-filter-toggle {
+    position: relative !important;
+    top: auto !important;
+    z-index: auto !important;
+    background-color: #ffffff !important;
+  }
+  #mobileScheduleFilterToggle.monitor-filter-toggle[aria-expanded="true"] {
+    background-color: #1d236e !important;
+    color: #ffffff !important;
+    border-color: #1d236e !important;
+  }
+  #mobileScheduleFilterToggle i:last-child {
+    transform: none !important;
+  }
+  #scheduleSearchFilter.compact-filter-panel {
+    position: relative !important;
+    top: auto !important;
+    z-index: 30 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+}
+
+/* Auto-hide khusus layar smartphone: panel hanya muncul saat tombol ditekan. */
+@media (max-width: 640px) {
+  .compact-filter-panel[data-collapsed="true"] {
+    display: none !important;
+  }
+}
+
+/* Desktop/Tablet (> 640px): pastikan toolbar Schedule Inbound tetap static tanpa clipping dropdown */
+@media (min-width: 640.02px) {
+  #scheduleSearchFilter.compact-filter-panel {
+    position: static !important;
+    top: auto !important;
+    z-index: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
+
+/* Backward compatibility dengan class lama (Dashboard Monitoring). */
+.monitor-search-filter {
+  position: sticky;
+  top: var(--oxy-sticky-top, 64px);
+  z-index: 30;
+  max-height: min(42vh, 260px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 640px) {
+  .monitor-search-filter { max-height: 25vh; padding: .45rem !important; border-radius: .8rem; }
+  .monitor-search-filter .grid { gap: .35rem !important; }
+  .monitor-search-filter label:not(.unl-filter-check-label) { display: none !important; }
+  .monitor-search-filter input:not([type="checkbox"]),
+  .monitor-search-filter select,
+  .monitor-search-filter button { padding-top: .35rem !important; padding-bottom: .35rem !important; font-size: .67rem !important; }
+}
+
+/* ==========================================================================
+   PANEL FILTER BONGKAR (UNLOADING SEARCH & CHECKLIST DROPDOWN)
+   Overflow visible agar dropdown checklist mengambang bebas tanpa memicu scrollbar.
+   Sticky / Frozen agar menempel di atas saat daftar armada di-scroll.
+   ========================================================================== */
+#unloadingSearchFilter {
+  position: sticky;
+  top: var(--oxy-sticky-top, 64px);
+  z-index: 45;
+  background-color: #ffffff !important;
+  box-shadow: 0 4px 14px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+  overflow: visible !important;
+  max-height: none !important;
+}
+@media (max-width: 640px) {
+  #unloadingSearchFilter {
+    position: sticky;
+    top: var(--oxy-sticky-top, 64px);
+    overflow: visible !important;
+    max-height: none !important;
+  }
+}
+
+#monitorSearchFilter,
+#baSearchFilter,
+#exportSearchFilter,
+#pdfSearchFilter,
+#deleteSearchFilter {
+  background-color: #ffffff !important;
+  box-shadow: 0 4px 14px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+}
+
+#exportSearchFilter,
+#pdfSearchFilter,
+#deleteSearchFilter {
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+#unloadingChecklistDropdownPanel {
+  box-shadow: 0 20px 40px -5px rgba(29, 35, 110, 0.22), 0 10px 20px -3px rgba(0, 0, 0, 0.08);
+}
+
+@keyframes oxyDropdownFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+#unloadingChecklistDropdownPanel:not(.hidden) {
+  animation: oxyDropdownFadeSlide 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.unl-filter-check-label {
+  display: flex !important;
+  align-items: center !important;
+  transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+.unl-filter-check-label:hover {
+  transform: translateY(-1px);
+}
+.unl-filter-check-label:active {
+  transform: scale(0.98);
+}
+
+/* Checkbox status styling */
+#unloadingChecklistDropdownPanel input[type="checkbox"],
+#unloadingProgressChecklist input[type="checkbox"] {
+  display: inline-block !important;
+  appearance: auto !important;
+  -webkit-appearance: checkbox !important;
+  width: 0.95rem !important;
+  height: 0.95rem !important;
+  min-width: 0.95rem !important;
+  min-height: 0.95rem !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  accent-color: #1d236e !important;
+  cursor: pointer !important;
+  border-radius: 0.2rem !important;
+  vertical-align: middle !important;
+}
+
+/* ==========================================================================
+   OPTIMASI RESPONSIVE PANEL FILTER TAHAPAN BONGKAR (MOBILE SM < 640px)
+   Menjamin dropdown checklist dan centang check/uncheck tampil interaktif & proporsional
+   ========================================================================== */
+@media (max-width: 640px) {
+  #unloadingChecklistDropdownPanel {
+    position: absolute !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: calc(100% + 4px) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: min(85vh, 500px) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    padding: 0.7rem !important;
+    border-radius: 1rem !important;
+    z-index: 60 !important;
+  }
+
+  #unloadingProgressChecklist {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 0.3rem !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding-right: 0 !important;
+  }
+
+  .compact-filter-panel .unl-filter-check-label,
+  #unloadingChecklistDropdownPanel .unl-filter-check-label {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    padding: 0.35rem 0.55rem !important;
+    font-size: 0.72rem !important;
+    border-radius: 0.5rem !important;
+    touch-action: manipulation;
+  }
+
+  #unloadingChecklistDropdownPanel button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 0.68rem !important;
+    cursor: pointer !important;
+  }
+}
+
+/* ==========================================================================
+   PINTUAN (WOBLE / GOYANG) IKON KARTU METRIK & KARTU SLA SAAT HOVER
+   ========================================================================== */
+/* ==========================================================================
+   ANIMASI LONCENG SAAT SUARA ANTRIAN AKTIF
+   ========================================================================== */
+@keyframes oxyBellRinging {
+  0%, 100% { transform: rotate(0deg); }
+  12%, 36%, 60%, 84% { transform: rotate(14deg); }
+  24%, 48%, 72%, 96% { transform: rotate(-14deg); }
+}
+#headerNotificationBtn .oxy-bell-active {
+  transform-origin: 50% 4px;
+  animation: oxyBellRinging 0.9s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  #headerNotificationBtn .oxy-bell-active { animation: none; }
+}
+
+/* ==========================================================================
+   PINTUAN (WOBBLE / GOYANG) IKON KARTU METRIK & KARTU SLA SAAT HOVER
+   ========================================================================== */
+@keyframes oxyIconWobble {
+  0%   { transform: scale(1.1) rotate(0deg); }
+  15%  { transform: scale(1.16) rotate(-11deg); }
+  30%  { transform: scale(1.16) rotate(10deg); }
+  45%  { transform: scale(1.16) rotate(-8deg); }
+  60%  { transform: scale(1.16) rotate(6deg); }
+  75%  { transform: scale(1.14) rotate(-4deg); }
+  100% { transform: scale(1.1) rotate(0deg); }
+}
+
+.group:hover > .oxy-metric-icon,
+.group:hover > div > .oxy-metric-icon {
+  animation: oxyIconWobble 0.72s ease-in-out forwards;
+}
+
+.oxy-metric-icon {
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+/* ============================================================================
+   INTERACTIVE FLEET ICON: TOTAL TRAFIK ARMADA INBOUND
+   Siklus gear berputar + panah berotasi + armada responsif
+   ============================================================================ */
+@keyframes oxySpinClockwise {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes oxySpinCounterClockwise {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(-360deg); }
+}
+
+@keyframes oxyTruckSuspension {
+  0%   { transform: translateY(0); }
+  50%  { transform: translateY(-1.5px); }
+  100% { transform: translateY(0); }
+}
+
+.oxy-fleet-interactive-icon .oxy-cycle-arrows,
+.oxy-fleet-interactive-icon .oxy-center-gear,
+.oxy-fleet-interactive-icon .oxy-truck-front,
+.oxy-fleet-interactive-icon .oxy-truck-back {
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+}
+
+.group:hover .oxy-fleet-interactive-icon .oxy-cycle-arrows {
+  animation: oxySpinClockwise 3.6s linear infinite;
+}
+
+.group:hover .oxy-fleet-interactive-icon .oxy-center-gear {
+  animation: oxySpinCounterClockwise 4.8s linear infinite;
+}
+
+.group:hover .oxy-fleet-interactive-icon .oxy-truck-front {
+  animation: oxyTruckSuspension 0.8s ease-in-out infinite;
+}
+
+.group:hover .oxy-fleet-interactive-icon .oxy-truck-back {
+  animation: oxyTruckSuspension 0.8s ease-in-out infinite 0.2s;
+}
+
+.group:hover .oxy-fleet-interactive-icon {
+  filter: drop-shadow(0 3px 5px rgba(0, 119, 216, 0.4));
+}
+
+/* ============================================================================
+   INTERACTIVE DURATION METRIC CARDS: ANALITIK TRAFIK & ARMADA INBOUND
+   Animasi kursor mendekat (hover), flip, roll, tick, bounce, ripple & active filter
+   ============================================================================ */
+.oxy-duration-card {
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+  overflow: hidden;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+              border-color 0.25s ease,
+              background-color 0.25s ease;
+}
+
+.oxy-duration-card:hover {
+  transform: translateY(-3.5px);
+}
+
+.oxy-duration-card:active {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 0.1s;
+}
+
+/* Hover Shadows & Tint */
+.oxy-card-antrian:hover {
+  border-color: #f43f5e !important;
+  background-color: #fff1f2 !important;
+  box-shadow: 0 10px 20px -3px rgba(244, 63, 94, 0.22), 0 4px 6px -2px rgba(244, 63, 94, 0.1) !important;
+}
+
+.oxy-card-bongkar:hover {
+  border-color: #f59e0b !important;
+  background-color: #fffbeb !important;
+  box-shadow: 0 10px 20px -3px rgba(245, 158, 11, 0.22), 0 4px 6px -2px rgba(245, 158, 11, 0.1) !important;
+}
+
+.oxy-card-turnaround:hover {
+  border-color: #4f46e5 !important;
+  background-color: #eef2ff !important;
+  box-shadow: 0 10px 20px -3px rgba(79, 70, 229, 0.22), 0 4px 6px -2px rgba(79, 70, 229, 0.1) !important;
+}
+
+.oxy-card-feedback:hover {
+  border-color: #ea580c !important;
+  background-color: #fff7ed !important;
+  box-shadow: 0 10px 20px -3px rgba(234, 88, 12, 0.22), 0 4px 6px -2px rgba(234, 88, 12, 0.1) !important;
+}
+
+/* Active Filter State Ring */
+.oxy-card-antrian.is-active {
+  border-color: #e11d48 !important;
+  background-color: #ffe4e6 !important;
+  box-shadow: 0 0 0 2.5px #f43f5e, 0 8px 16px -2px rgba(244, 63, 94, 0.3) !important;
+}
+.oxy-card-bongkar.is-active {
+  border-color: #d97706 !important;
+  background-color: #fef3c7 !important;
+  box-shadow: 0 0 0 2.5px #f59e0b, 0 8px 16px -2px rgba(245, 158, 11, 0.3) !important;
+}
+.oxy-card-turnaround.is-active {
+  border-color: #1d236e !important;
+  background-color: #e0e7ff !important;
+  box-shadow: 0 0 0 2.5px #4f46e5, 0 8px 16px -2px rgba(79, 70, 229, 0.3) !important;
+}
+.oxy-card-feedback.is-active {
+  border-color: #c2410c !important;
+  background-color: #ffedd5 !important;
+  box-shadow: 0 0 0 2.5px #ea580c, 0 8px 16px -2px rgba(234, 88, 12, 0.3) !important;
+}
+
+/* Click Ripple Wave Animation */
+.oxy-card-ripple-effect {
+  position: absolute;
+  border-radius: 50%;
+  transform: scale(0);
+  animation: oxyCardRippleAnim 0.55s ease-out;
+  background-color: rgba(255, 255, 255, 0.6);
+  pointer-events: none;
+}
+@keyframes oxyCardRippleAnim {
+  to {
+    transform: scale(3.5);
+    opacity: 0;
+  }
+}
+
+/* Contextual Icon Keyframes on Hover */
+@keyframes oxyHourglassFlip {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.22); }
+  100% { transform: rotate(360deg) scale(1.1); }
+}
+
+@keyframes oxyDollyRoll {
+  0% { transform: translateX(0) rotate(0deg); }
+  35% { transform: translateX(3px) rotate(8deg); }
+  70% { transform: translateX(-1.5px) rotate(-4deg); }
+  100% { transform: translateX(0) rotate(0deg); }
+}
+
+@keyframes oxyStopwatchTick {
+  0% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.2) rotate(-14deg); }
+  50% { transform: scale(1.24) rotate(14deg); }
+  75% { transform: scale(1.18) rotate(-7deg); }
+  100% { transform: scale(1.15) rotate(0deg); }
+}
+
+@keyframes oxyCommentsPop {
+  0% { transform: scale(1) translateY(0); }
+  30% { transform: scale(1.26) translateY(-2px) rotate(-6deg); }
+  65% { transform: scale(1.16) translateY(1px) rotate(4deg); }
+  100% { transform: scale(1.12) translateY(-1px) rotate(0deg); }
+}
+
+.oxy-card-antrian:hover .oxy-anim-hourglass {
+  animation: oxyHourglassFlip 0.85s ease-in-out infinite alternate;
+}
+
+.oxy-card-bongkar:hover .oxy-anim-dolly {
+  animation: oxyDollyRoll 0.85s ease-in-out infinite;
+}
+
+.oxy-card-turnaround:hover .oxy-anim-stopwatch {
+  animation: oxyStopwatchTick 0.85s ease-in-out infinite;
+}
+
+.oxy-card-feedback:hover .oxy-anim-comments {
+  animation: oxyCommentsPop 0.8s ease-in-out infinite;
+}
+
+/* Layout baris SKU BA: Input proporsional dan responsif. */
+.ba-line {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 640px) {
+  .ba-line {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .ba-line {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.ba-line > label,
+.ba-line > div {
+  min-width: 0;
+}
+.ba-line [data-field="sku"] {
+  min-width: 0;
+}
+.ba-line-photo-preview img {
+  min-width: 0;
+}
+
+/* ==========================================================================
+   SIDEBAR INTERAKTIF & NGEBLEND DENGAN TEMA MENU + TOMBOL TEPI TERSEMBUNYI (v1.5.5)
+   Zero Bandwidth Overhead: 100% Native CSS3 Keyframes & Hardware Acceleration
+   ========================================================================== */
+.oxy-sidebar-theme {
+  background: #ffffff;
+  color: #0b1c30;
+  box-shadow: 4px 0 24px -4px rgba(11, 28, 48, 0.08);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+  will-change: transform;
+}
+
+/* Custom Sleek Scrollbar untuk Menu Sidebar (Vertikal Ramping, Hapus Total Scrollbar & Overflow Horizontal) */
+.oxy-sidebar-theme,
+.oxy-sidebar-theme * {
+  overflow-x: hidden !important;
+}
+
+.oxy-sidebar-theme ::-webkit-scrollbar {
+  width: 5px;
+  height: 0px !important;
+}
+
+.oxy-sidebar-theme ::-webkit-scrollbar:horizontal {
+  display: none !important;
+  width: 0px !important;
+  height: 0px !important;
+  background: transparent !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.oxy-sidebar-theme ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.oxy-sidebar-theme ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+.oxy-sidebar-theme ::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 119, 216, 0.45);
+}
+
+.oxy-sidebar-parent {
+  background: #ffffff;
+  color: #434654;
+  transition: background 0.18s ease, color 0.18s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.oxy-sidebar-parent:hover {
+  background: #f0f7ff;
+  color: #1d236e;
+}
+
+.oxy-sidebar-subcontainer {
+  background: transparent;
+  overflow-x: hidden !important;
+}
+
+.oxy-sidebar-item {
+  color: #434654;
+  position: relative;
+  transition: background 0.18s ease, color 0.18s ease;
+  overflow: hidden;
+}
+
+.oxy-sidebar-item:hover {
+  background: #f0f7ff;
+  color: #1d236e;
+}
+
+.oxy-sidebar-item-active {
+  background: linear-gradient(90deg, #e0f2fe 0%, #eff6ff 100%) !important;
+  color: #1d236e !important;
+  font-weight: 700 !important;
+  box-shadow: inset 3.5px 0 0 #0077d8;
+}
+
+.oxy-sidebar-item-active > .material-symbols-outlined,
+.oxy-sidebar-item-active > i {
+  color: #0077d8 !important;
+}
+
+.oxy-sidebar-item-active .oxy-sidebar-active-dot {
+  display: inline-block !important;
+  background-color: #0077d8 !important;
+}
+
+/* Tombol Pembuka Sidebar di Header */
+.oxy-header-sidebar-trigger:hover {
+  background-color: #f0f7ff;
+  color: #0077d8;
+}
+.oxy-header-sidebar-trigger:active {
+  transform: scale(0.95);
+}
+body.oxy-sidebar-open .oxy-header-sidebar-trigger {
+  background: #f0f7ff;
+  color: #1d236e;
+}
+
+/* Tombol Tepi Kiri Tersembunyi (Semi-Hidden Edge Handle) dengan Animasi Menarik */
+@keyframes oxyEdgePulseGlow {
+  0%, 100% {
+    box-shadow: 0 4px 14px -2px rgba(29, 35, 110, 0.4), 0 0 0 0 rgba(0, 119, 216, 0.4);
+  }
+  50% {
+    box-shadow: 0 6px 22px -2px rgba(0, 119, 216, 0.6), 0 0 0 6px rgba(56, 189, 248, 0);
+  }
+}
+
+.oxy-sidebar-edge-trigger {
+  top: 50%;
+  transform: translateY(-50%) translateX(-52%);
+  opacity: 0.46;
+  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+              left 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.24s ease;
+}
+
+.oxy-sidebar-edge-trigger:hover,
+.oxy-sidebar-edge-trigger:focus-visible {
+  transform: translateY(-50%) translateX(0);
+  opacity: 1;
+}
+
+.oxy-sidebar-edge-trigger .oxy-edge-pill {
+  animation: oxyEdgePulseGlow 3.2s infinite ease-in-out;
+}
+
+body.oxy-sidebar-open .oxy-sidebar-edge-trigger {
+  left: 16rem; /* w-64 mobile */
+  transform: translateY(-50%) translateX(0);
+  opacity: 0.95;
+}
+
+@media (min-width: 640px) {
+  body.oxy-sidebar-open .oxy-sidebar-edge-trigger {
+    left: 18rem; /* w-72 sm+ */
+  }
+}
+
+/* Sembunyikan edge trigger saat masih di Portal Login */
+body:has(#loginSection:not(.hidden)) .oxy-sidebar-edge-trigger,
+body:has(#loginSection:not(.hidden)) #btnHeaderSidebarToggle {
+  display: none !important;
+}
+
+/* ==========================================================================
+   MULTI-TAB WORKSPACE STYLING & ANIMASI (v1.5.5)
+   ========================================================================== */
+.oxy-multitab-container {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.oxy-multitab-container::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes oxyTabSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-2px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.oxy-workspace-tab {
+  animation: oxyTabSlideIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s ease, box-shadow 0.2s ease, border-color 0.18s ease;
+  will-change: transform, background-color;
+}
+
+.oxy-workspace-tab:hover {
+  transform: translateY(-1px);
+}
+
+.oxy-workspace-tab:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Indikator Baris SLA pada Tabel Monitoring */
+.sla-danger-row {
+  background-color: #fff1f2;
+}
+.sla-danger-row:hover {
+  background-color: #ffe4e6;
+}
+
+.sla-warning-row {
+  background-color: #fffbeb;
+}
+.sla-warning-row:hover {
+  background-color: #fef3c7;
+}
+
+.dblclick-hint:hover {
+  background-color: #f8fafc;
+}
+
+/* Efek Interaktif Kartu Armada Aktif */
+.oxy-interactive-card {
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.oxy-interactive-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px -6px rgba(29, 35, 110, 0.12), 0 4px 10px -3px rgba(0, 119, 216, 0.08);
+}
+
+/* ==========================================================================
+   TAB HORIZONTAL KOMPONEN KPI LIVE MONITORING (KHUSUS BROWSER SMARTPHONE)
+   ========================================================================== */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.monitor-mobile-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: max-content;
+  width: 100%;
+}
+
+.oxy-mobile-kpi-tab,
+.monitor-mobile-tab {
+  position: relative;
+  color: #64748b;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  white-space: nowrap;
+  min-height: 36px;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.oxy-mobile-kpi-tab:hover,
+.monitor-mobile-tab:hover {
+  color: #1d236e;
+  background-color: #f8fafc;
+  border-top-left-radius: 0.5rem;
+  border-top-right-radius: 0.5rem;
+}
+
+.oxy-mobile-kpi-tab-active {
+  color: #1d236e !important;
+  font-weight: 800;
+  border-bottom: 3px solid #1d236e !important;
+  background: linear-gradient(to bottom, rgba(29, 35, 110, 0.03), rgba(29, 35, 110, 0.08));
+  border-top-left-radius: 0.5rem;
+  border-top-right-radius: 0.5rem;
+}
+
+@media (max-width: 639.98px) {
+  .mobile-kpi-hidden,
+  [data-mobile-tab-hidden="true"] {
+    display: none !important;
+  }
+
+  .mobile-kpi-fade-in {
+    animation: mobileKpiFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+@keyframes mobileKpiFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Export CSV/Excel — compact mobile controls; desktop keeps the full configuration visible. */
+.export-mobile-toolbar,
+.export-disclosure-toggle {
+  display: none;
+}
+
+.export-actions-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.export-actions-grid button {
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.export-actions-grid button:hover {
+  filter: brightness(1.04);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+  transform: translateY(-1px);
+}
+
+.export-actions-grid button:focus-visible,
+.export-disclosure-toggle:focus-visible {
+  outline: 2px solid #6366f1;
+  outline-offset: 2px;
+}
+
+.export-actions-grid button > span {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.export-actions-grid small {
+  font-size: 9px;
+  font-weight: 600;
+  opacity: 0.82;
+}
+
+@media (max-width: 640px) {
+  #viewExportCsv { gap: 0.65rem !important; padding-bottom: 0.75rem; }
+  #viewExportCsv > .bg-white:first-child { padding: 0.75rem !important; }
+  #viewExportCsv > .bg-white:first-child h2 { font-size: 0.9rem; line-height: 1.25; }
+  #viewExportCsv > .bg-white:first-child p { font-size: 0.65rem; }
+  .export-desktop-count { display: none !important; }
+  #viewExportCsv .export-disclosure-toggle { display: flex; }
+  .export-mobile-toolbar {
+    display: flex;
+    position: sticky;
+    top: var(--oxy-sticky-top, 64px);
+    z-index: 35;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid #c7d2fe;
+    border-radius: 0.8rem;
+    background: rgba(255,255,255,0.97);
+    box-shadow: 0 4px 12px rgba(29,35,110,0.10);
+    backdrop-filter: blur(8px);
+  }
+  .export-mobile-count {
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: #047857;
+    font-size: 0.68rem;
+    font-weight: 800;
+  }
+  .export-mobile-count > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #viewExportCsv .bg-white.rounded-2xl.shadow-sm.border.border-slate-200.p-4 {
+    padding: 0.65rem !important;
+    gap: 0.6rem !important;
+  }
+  #exportFilterPanel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem !important;
+    padding: 0.65rem !important;
+    margin-top: 0.55rem;
+  }
+  #exportFilterPanel > div:first-child { grid-column: 1 / -1; }
+  #exportFilterPanel label { display: block !important; margin-bottom: 0.25rem !important; font-size: 0.58rem; }
+  #exportFilterPanel select,
+  #exportFilterPanel input { min-width: 0; padding: 0.45rem 0.5rem !important; font-size: 0.67rem !important; }
+  #exportDateRangeWrap { grid-column: 1 / -1; align-items: flex-start; gap: 0.45rem; }
+  #exportDateRangeWrap > span { width: 100%; font-size: 0.68rem; }
+  #exportDateRangeWrap > div { flex: 1 1 9rem; min-width: 0; flex-wrap: wrap; }
+  #exportDateRangeWrap input { width: 100%; }
+  #viewExportCsv .export-disclosure-toggle:hover { background: #f8fafc; border-color: #a5b4fc; }
+
+  #viewExportCsv .export-section-toggle {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.55rem 0.65rem;
+    color: #1d236e;
+    border: 1px solid #dbe3f0;
+    border-radius: 0.65rem;
+    background: #fff;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+  #viewExportCsv .export-disclosure-toggle:hover { background: #f8fafc; border-color: #a5b4fc; }
+  #viewExportCsv .disclosure-chevron { transition: transform 0.18s ease; }
+  #viewExportCsv .export-disclosure-toggle[aria-expanded="true"] .disclosure-chevron { transform: rotate(180deg); }
+  #exportFilterPanel[data-mobile-collapsed="true"],
+  #exportPresetPanel[data-mobile-collapsed="true"],
+  #exportColumnsPanel[data-mobile-collapsed="true"] { display: none !important; }
+  #exportPresetPanel { padding-top: 0.55rem; }
+  #exportPresetPanel > div,
+  #exportPresetPanel .flex.items-center.gap-2.flex-grow { flex-wrap: wrap; }
+  #exportPresetPanel select,
+  #exportPresetPanel input { min-width: 0; font-size: 0.68rem !important; }
+  #exportPresetPanel .flex.items-center.gap-2.flex-grow > label { width: 100%; }
+  #exportPresetPanel .flex.items-center.gap-2.flex-grow > select { width: 100%; max-width: none; }
+  #exportPresetPanel .flex.items-center.gap-2.flex-grow.max-w-lg { width: 100%; }
+  #exportPresetPanel .flex.items-center.gap-2.flex-grow.max-w-lg input { width: 1%; }
+  #exportPresetPanel button { padding: 0.4rem 0.55rem !important; font-size: 0.65rem !important; }
+  .export-columns-section { padding: 0.55rem; border: 1px solid #e2e8f0; border-radius: 0.8rem; background: #f8fafc; }
+  #exportColumnsPanel { padding-top: 0.55rem; }
+  #exportColumnsPanel > div:first-child { font-size: 0.65rem; line-height: 1.35; }
+  #exportColumnsChecklist {
+    max-height: 30vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.15rem;
+    grid-template-columns: 1fr;
+    gap: 0.35rem !important;
+  }
+  #exportColumnsChecklist label { padding: 0.42rem !important; font-size: 0.66rem !important; }
+  .export-actions-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+    padding-top: 0.65rem !important;
+  }
+  .export-actions-grid button {
+    width: 100%;
+    min-height: 46px;
+    justify-content: flex-start;
+    padding: 0.6rem 0.7rem !important;
+    border-radius: 0.8rem !important;
+    font-size: 0.7rem !important;
+    text-align: left;
+  }
+  .export-actions-grid button > i { width: 1.25rem; text-align: center; font-size: 0.9rem; }
+  .export-actions-grid small { font-size: 0.59rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .export-actions-grid button,
+  #viewExportCsv .disclosure-chevron,
+  #viewExportCsv .export-disclosure-toggle { transition: none !important; }
+}
+
+/* ============================================================================
+   INTERACTIVE SIDEBAR & MENU CUSTOM ICONS (v1.5.2)
+   Dashboard Monitoring Inbound, Inbound Operational, Input Antrian Inbound
+   Micro-animations: playful hover bounce, 3D tilt, vibrant aura pulse & tactile spring click
+   ============================================================================ */
+
+.oxy-custom-menu-icon {
+  display: inline-block;
+  vertical-align: middle;
+  transform-origin: center center;
+  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+              filter 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  filter: drop-shadow(0 1.5px 3px rgba(0, 0, 0, 0.12));
+  will-change: transform, filter;
+}
+
+/* 1. DASHBOARD MONITORING INBOUND */
+@keyframes oxyMonitorPopWobble {
+  0% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.28) rotate(-9deg) translateY(-2px); }
+  50% { transform: scale(1.22) rotate(7deg) translateY(-3px); }
+  75% { transform: scale(1.25) rotate(-3deg) translateY(-2px); }
+  100% { transform: scale(1.22) rotate(0deg) translateY(-2px); }
+}
+
+@keyframes oxyMonitorAuraGlow {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.4;
+    filter: blur(4px);
+  }
+  50% {
+    transform: scale(1.4);
+    opacity: 0.9;
+    filter: blur(8px);
+  }
+}
+
+@keyframes oxyMonitorActiveBreathing {
+  0%, 100% {
+    transform: scale(1.08) translateY(0);
+    filter: drop-shadow(0 2px 5px rgba(0, 119, 216, 0.45));
+  }
+  50% {
+    transform: scale(1.18) translateY(-2px);
+    filter: drop-shadow(0 6px 12px rgba(0, 119, 216, 0.65)) drop-shadow(0 0 10px rgba(16, 185, 129, 0.45));
+  }
+}
+
+.oxy-monitor-interactive-icon {
+  display: inline-block;
+  vertical-align: middle;
+  transform-origin: center center;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+              filter 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  filter: drop-shadow(0 1.5px 3px rgba(0, 0, 0, 0.12));
+  will-change: transform, filter;
+}
+
+.group:hover .oxy-monitor-interactive-icon,
+.oxy-monitor-interactive-icon:hover {
+  animation: oxyMonitorPopWobble 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  filter: drop-shadow(0 6px 14px rgba(59, 130, 246, 0.45))
+          drop-shadow(0 2px 6px rgba(239, 68, 68, 0.3))
+          drop-shadow(0 0 8px rgba(16, 185, 129, 0.35));
+}
+
+.group:active .oxy-monitor-interactive-icon,
+.oxy-monitor-interactive-icon:active {
+  transform: scale(0.86) rotate(4deg) translateY(2px) !important;
+  transition-duration: 0.08s !important;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2)) !important;
+}
+
+.oxy-sidebar-item-active .oxy-monitor-interactive-icon {
+  animation: oxyMonitorActiveBreathing 2.8s ease-in-out infinite;
+}
+
+.group:hover .oxy-monitor-icon-aura {
+  animation: oxyMonitorAuraGlow 2s ease-in-out infinite;
+}
+
+/* 2. INBOUND OPERATIONAL (WAREHOUSE LOGISTICS) */
+@keyframes oxyOperationalPopWobble {
+  0% { transform: scale(1) rotate(0deg) translateY(0); }
+  25% { transform: scale(1.26) rotate(-7deg) translateY(-2px); }
+  50% { transform: scale(1.2) rotate(6deg) translateY(-3px); }
+  75% { transform: scale(1.24) rotate(-2deg) translateY(-2px); }
+  100% { transform: scale(1.2) rotate(0deg) translateY(-2px); }
+}
+
+@keyframes oxyOperationalAuraGlow {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.35;
+    filter: blur(3px);
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.85;
+    filter: blur(6px);
+  }
+}
+
+@keyframes oxyOperationalActiveBreathing {
+  0%, 100% {
+    transform: scale(1.05) translateY(0);
+    filter: drop-shadow(0 2px 4px rgba(0, 119, 216, 0.4));
+  }
+  50% {
+    transform: scale(1.15) translateY(-1.5px);
+    filter: drop-shadow(0 5px 10px rgba(0, 119, 216, 0.6)) drop-shadow(0 0 8px rgba(16, 185, 129, 0.4));
+  }
+}
+
+.oxy-operational-interactive-icon {
+  display: inline-block;
+  vertical-align: middle;
+  transform-origin: center center;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+              filter 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  filter: drop-shadow(0 1.5px 3px rgba(0, 0, 0, 0.12));
+  will-change: transform, filter;
+}
+
+.group:hover .oxy-operational-interactive-icon,
+.oxy-operational-interactive-icon:hover {
+  animation: oxyOperationalPopWobble 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  filter: drop-shadow(0 6px 12px rgba(0, 119, 216, 0.5))
+          drop-shadow(0 2px 5px rgba(16, 185, 129, 0.35));
+}
+
+.group:active .oxy-operational-interactive-icon,
+.oxy-operational-interactive-icon:active {
+  transform: scale(0.86) rotate(-4deg) translateY(2px) !important;
+  transition-duration: 0.08s !important;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2)) !important;
+}
+
+.group:hover .oxy-operational-icon-aura {
+  animation: oxyOperationalAuraGlow 2s ease-in-out infinite;
+}
+
+/* 3. INPUT ANTRIAN INBOUND (INWARD ARROWS & BOXES) */
+@keyframes oxyInputPopBounce {
+  0% { transform: scale(1) rotate(0deg); }
+  20% { transform: scale(1.3) rotate(-10deg) translateY(-2px); }
+  40% { transform: scale(1.18) rotate(8deg) translateY(-3px); }
+  65% { transform: scale(1.24) rotate(-4deg) translateY(-2px); }
+  85% { transform: scale(1.19) rotate(2deg) translateY(-2px); }
+  100% { transform: scale(1.22) rotate(0deg) translateY(-2px); }
+}
+
+@keyframes oxyInputAuraGlow {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.35;
+    filter: blur(3px);
+  }
+  50% {
+    transform: scale(1.4);
+    opacity: 0.85;
+    filter: blur(6px);
+  }
+}
+
+@keyframes oxyInputActiveBreathing {
+  0%, 100% {
+    transform: scale(1.06) translateY(0);
+    filter: drop-shadow(0 2px 4px rgba(245, 158, 11, 0.45));
+  }
+  50% {
+    transform: scale(1.16) translateY(-1.5px);
+    filter: drop-shadow(0 5px 10px rgba(245, 158, 11, 0.65)) drop-shadow(0 0 8px rgba(16, 185, 129, 0.45));
+  }
+}
+
+@keyframes oxyInputLiveMotion {
+  0% {
+    transform: scale(1) rotate(0deg);
+    filter: drop-shadow(0 2px 4px rgba(245, 158, 11, 0.35));
+  }
+  25% {
+    transform: scale(1.08) rotate(3deg) translateY(-1px);
+    filter: drop-shadow(0 4px 8px rgba(16, 185, 129, 0.45));
+  }
+  50% {
+    transform: scale(0.96) rotate(-2deg) translateY(0.5px);
+    filter: drop-shadow(0 2px 5px rgba(245, 158, 11, 0.4));
+  }
+  75% {
+    transform: scale(1.07) rotate(-3deg) translateY(-0.8px);
+    filter: drop-shadow(0 4px 7px rgba(16, 185, 129, 0.45));
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    filter: drop-shadow(0 2px 4px rgba(245, 158, 11, 0.35));
+  }
+}
+
+.oxy-input-interactive-icon {
+  display: inline-block;
+  vertical-align: middle;
+  transform-origin: center center;
+  animation: oxyInputLiveMotion 3.2s ease-in-out infinite;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+              filter 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  filter: drop-shadow(0 1.5px 3px rgba(0, 0, 0, 0.12));
+  will-change: transform, filter;
+}
+
+.group:hover .oxy-input-interactive-icon,
+.oxy-input-interactive-icon:hover {
+  animation: oxyInputPopBounce 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  filter: drop-shadow(0 6px 12px rgba(245, 158, 11, 0.5))
+          drop-shadow(0 2px 5px rgba(16, 185, 129, 0.4));
+}
+
+.group:active .oxy-input-interactive-icon,
+.oxy-input-interactive-icon:active {
+  transform: scale(0.86) rotate(4deg) translateY(2px) !important;
+  transition-duration: 0.08s !important;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2)) !important;
+}
+
+.oxy-sidebar-item-active .oxy-input-interactive-icon {
+  animation: oxyInputActiveBreathing 2.8s ease-in-out infinite;
+}
+
+.group:hover .oxy-input-icon-aura {
+  animation: oxyInputAuraGlow 2s ease-in-out infinite;
+}
+
+/* ============================================================================
+   SIDEBAR MENU ICONS: ANIMASI INTERAKTIF SAAT KURSOR MENDEKAT (HOVER)
+   Setiap icon di sidebar memiliki gerakan spesifik & dinamis sesuai fungsinya
+   ============================================================================ */
+.oxy-menu-icon-home,
+.oxy-menu-icon-monitor,
+.oxy-menu-icon-pending,
+.oxy-menu-icon-unloading,
+.oxy-menu-icon-bainbound,
+.oxy-menu-icon-admin,
+.oxy-menu-icon-account,
+.oxy-menu-icon-role,
+.oxy-menu-icon-users,
+.oxy-menu-icon-clouddb,
+.oxy-menu-icon-utilitas,
+.oxy-menu-icon-sync,
+.oxy-menu-icon-forcesync,
+.oxy-menu-icon-broom,
+.oxy-menu-icon-csv,
+.oxy-menu-icon-pdf,
+.oxy-menu-icon-delete {
+  display: inline-block;
+  vertical-align: middle;
+  transform-origin: center center;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+              filter 0.28s ease,
+              color 0.2s ease;
+  will-change: transform;
+}
+
+/* 1. Beranda (Home): Pop & Wiggle */
+@keyframes oxyMenuHomeBounce {
+  0%   { transform: scale(1) translateY(0) rotate(0deg); }
+  25%  { transform: scale(1.28) translateY(-2px) rotate(-8deg); }
+  50%  { transform: scale(1.18) translateY(-3px) rotate(6deg); }
+  75%  { transform: scale(1.22) translateY(-2px) rotate(-3deg); }
+  100% { transform: scale(1.2) translateY(-2px) rotate(0deg); }
+}
+.group:hover .oxy-menu-icon-home {
+  animation: oxyMenuHomeBounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  filter: drop-shadow(0 2px 4px rgba(29, 35, 110, 0.35));
+}
+
+/* 2. Antrian Aktif (Truck Fast): Accelerate Rush */
+@keyframes oxyMenuTruckRush {
+  0%   { transform: scale(1) translateX(0) rotate(0deg); }
+  20%  { transform: scale(1.1) translateX(-2px) rotate(-4deg); }
+  50%  { transform: scale(1.3) translateX(3px) rotate(3deg); }
+  75%  { transform: scale(1.2) translateX(1.5px) rotate(-1deg); }
+  100% { transform: scale(1.24) translateX(2.5px) rotate(0deg); }
+}
+.group:hover .oxy-menu-icon-pending {
+  animation: oxyMenuTruckRush 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  filter: drop-shadow(0 3px 6px rgba(2, 132, 199, 0.45));
+}
+
+/* 3. Proses Bongkar (People Carry Box): Box Lift & Rocking */
+@keyframes oxyMenuBoxLift {
+  0%   { transform: scale(1) translateY(0); }
+  30%  { transform: scale(1.26) translateY(-4px) rotate(-6deg); }
+  60%  { transform: scale(1.22) translateY(-2px) rotate(6deg); }
+  100% { transform: scale(1.24) translateY(-3px) rotate(0deg); }
+}
+.group:hover .oxy-menu-icon-unloading {
+  animation: oxyMenuBoxLift 0.65s ease-in-out forwards;
+  filter: drop-shadow(0 3px 6px rgba(217, 119, 6, 0.45));
+}
+
+/* 4. Data BA Inbound (File Signature): Signature Stroke */
+@keyframes oxyMenuPenSign {
+  0%   { transform: scale(1) rotate(0deg); }
+  25%  { transform: scale(1.26) rotate(-12deg) translateY(-2px); }
+  50%  { transform: scale(1.2) rotate(8deg) translateY(-1px); }
+  75%  { transform: scale(1.24) rotate(-5deg) translateY(-2px); }
+  100% { transform: scale(1.22) rotate(0deg) translateY(-1.5px); }
+}
+.group:hover .oxy-menu-icon-bainbound {
+  animation: oxyMenuPenSign 0.6s ease-in-out forwards;
+  filter: drop-shadow(0 3px 6px rgba(13, 148, 136, 0.45));
+}
+
+/* 5. Administrator (User Gear): Gear Turn & Pop */
+@keyframes oxyMenuAdminGear {
+  0%   { transform: scale(1) rotate(0deg); }
+  50%  { transform: scale(1.28) rotate(120deg); }
+  100% { transform: scale(1.22) rotate(180deg); }
+}
+.group:hover .oxy-menu-icon-admin {
+  animation: oxyMenuAdminGear 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  filter: drop-shadow(0 3px 6px rgba(147, 51, 234, 0.45));
+}
+
+/* 6. Profil Saya (Id Card): 3D Card Tilt */
+@keyframes oxyMenuCardTilt {
+  0%   { transform: scale(1) rotate(0deg); }
+  35%  { transform: scale(1.3) rotate(-14deg) translateY(-2px); }
+  70%  { transform: scale(1.2) rotate(6deg) translateY(-1px); }
+  100% { transform: scale(1.24) rotate(0deg) translateY(-2px); }
+}
+.group:hover .oxy-menu-icon-account {
+  animation: oxyMenuCardTilt 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  filter: drop-shadow(0 3px 6px rgba(79, 70, 229, 0.45));
+}
+
+/* 7. Role Management (User Check): Verification Stamp */
+@keyframes oxyMenuRoleStamp {
+  0%   { transform: scale(1); }
+  30%  { transform: scale(1.35) translateY(-3px); }
+  60%  { transform: scale(0.92) translateY(1px); }
+  100% { transform: scale(1.22) translateY(-1px); }
+}
+.group:hover .oxy-menu-icon-role {
+  animation: oxyMenuRoleStamp 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  filter: drop-shadow(0 3px 6px rgba(147, 51, 234, 0.45));
+}
+
+/* 8. Kelola Akun (Users Gear): Dual Gear Twist */
+@keyframes oxyMenuUsersTwist {
+  0%   { transform: scale(1) rotate(0deg); }
+  30%  { transform: scale(1.26) rotate(-10deg) translateY(-2px); }
+  70%  { transform: scale(1.22) rotate(12deg) translateY(-1px); }
+  100% { transform: scale(1.24) rotate(0deg) translateY(-1.5px); }
+}
+.group:hover .oxy-menu-icon-users {
+  animation: oxyMenuUsersTwist 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  filter: drop-shadow(0 3px 6px rgba(225, 29, 72, 0.45));
+}
+
+/* 9. Cloud & DB (Cloud Bolt): Cloud Float & Pulse */
+@keyframes oxyMenuCloudPulse {
+  0%   { transform: scale(1) translateY(0); }
+  30%  { transform: scale(1.28) translateY(-3.5px); filter: drop-shadow(0 0 6px rgba(0, 119, 216, 0.6)); }
+  70%  { transform: scale(1.18) translateY(-1.5px); filter: drop-shadow(0 0 4px rgba(0, 119, 216, 0.4)); }
+  100% { transform: scale(1.24) translateY(-2.5px); filter: drop-shadow(0 3px 6px rgba(0, 119, 216, 0.5)); }
+}
+.group:hover .oxy-menu-icon-clouddb {
+  animation: oxyMenuCloudPulse 0.7s ease-in-out forwards;
+}
+
+/* 10. Utilitas Data (Gears): Interlocking Turn */
+@keyframes oxyMenuGearsSpin {
+  0%   { transform: scale(1) rotate(0deg); }
+  100% { transform: scale(1.24) rotate(180deg); }
+}
+.group:hover .oxy-menu-icon-utilitas {
+  animation: oxyMenuGearsSpin 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  filter: drop-shadow(0 3px 6px rgba(5, 150, 105, 0.45));
+}
+
+/* 11. Sync Data Sekarang (Arrows Rotate): Full 360 Spin */
+@keyframes oxyMenuSyncSpin {
+  0%   { transform: scale(1) rotate(0deg); }
+  100% { transform: scale(1.28) rotate(360deg); }
+}
+.group:hover .oxy-menu-icon-sync {
+  animation: oxyMenuSyncSpin 0.75s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  filter: drop-shadow(0 3px 6px rgba(37, 99, 235, 0.45));
+}
+
+/* 12. Force Sync DB (Cloud Arrow Up): Rocket Arrow Lift */
+@keyframes oxyMenuForceSyncLift {
+  0%   { transform: scale(1) translateY(0); }
+  40%  { transform: scale(1.3) translateY(-4px); }
+  70%  { transform: scale(1.18) translateY(-2px); }
+  100% { transform: scale(1.24) translateY(-3px); }
+}
+.group:hover .oxy-menu-icon-forcesync {
+  animation: oxyMenuForceSyncLift 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  filter: drop-shadow(0 3px 6px rgba(79, 70, 229, 0.45));
+}
+
+/* 13. Clear Cache (Broom): Sweeping Motion */
+@keyframes oxyMenuBroomSweep {
+  0%   { transform: scale(1) rotate(0deg); }
+  25%  { transform: scale(1.28) rotate(-22deg) translateY(-2px); }
+  50%  { transform: scale(1.22) rotate(16deg) translateY(-1px); }
+  75%  { transform: scale(1.26) rotate(-14deg) translateY(-2px); }
+  100% { transform: scale(1.24) rotate(0deg) translateY(-1.5px); }
+}
+.group:hover .oxy-menu-icon-broom {
+  animation: oxyMenuBroomSweep 0.65s ease-in-out forwards;
+  filter: drop-shadow(0 3px 6px rgba(217, 119, 6, 0.45));
+}
+
+/* 14. Export CSV (File CSV): Spreadsheet Pop */
+@keyframes oxyMenuCsvBounce {
+  0%   { transform: scale(1) translateY(0); }
+  35%  { transform: scale(1.3) translateY(-3px) rotate(-6deg); }
+  70%  { transform: scale(1.18) translateY(-1px) rotate(4deg); }
+  100% { transform: scale(1.24) translateY(-2px) rotate(0deg); }
+}
+.group:hover .oxy-menu-icon-csv {
+  animation: oxyMenuCsvBounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  filter: drop-shadow(0 3px 6px rgba(5, 150, 105, 0.45));
+}
+
+/* 15. Export PDF (File PDF): Document Glow & Lift */
+@keyframes oxyMenuPdfPulse {
+  0%   { transform: scale(1) translateY(0); }
+  35%  { transform: scale(1.3) translateY(-3px) rotate(6deg); }
+  70%  { transform: scale(1.18) translateY(-1px) rotate(-4deg); }
+  100% { transform: scale(1.24) translateY(-2px) rotate(0deg); }
+}
+.group:hover .oxy-menu-icon-pdf {
+  animation: oxyMenuPdfPulse 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  filter: drop-shadow(0 3px 6px rgba(225, 29, 72, 0.45));
+}
+
+/* 16. Kelola & Hapus Data (Trash Can): Lid Wobble Shake */
+@keyframes oxyMenuTrashShake {
+  0%   { transform: scale(1) rotate(0deg); }
+  20%  { transform: scale(1.28) rotate(-14deg) translateY(-2px); }
+  40%  { transform: scale(1.2) rotate(14deg) translateY(-1px); }
+  60%  { transform: scale(1.26) rotate(-8deg) translateY(-2px); }
+  80%  { transform: scale(1.22) rotate(6deg) translateY(-1px); }
+  100% { transform: scale(1.24) rotate(0deg) translateY(-1.5px); }
+}
+.group:hover .oxy-menu-icon-delete {
+  animation: oxyMenuTrashShake 0.65s ease-in-out forwards;
+  filter: drop-shadow(0 3px 6px rgba(225, 29, 72, 0.5));
+}
+
+/* 17. Warehouse Setup (Warehouse / Boxes): 3D Lift & Pulse */
+@keyframes oxyMenuWarehouseLift {
+  0%   { transform: scale(1) translateY(0); }
+  35%  { transform: scale(1.26) translateY(-3px) rotate(-5deg); }
+  70%  { transform: scale(1.18) translateY(-1px) rotate(4deg); }
+  100% { transform: scale(1.22) translateY(-2px) rotate(0deg); }
+}
+.group:hover .oxy-menu-icon-warehousesetup {
+  animation: oxyMenuWarehouseLift 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  filter: drop-shadow(0 3px 6px rgba(217, 119, 6, 0.45));
+}
+
+/* 18. Master SKU (Boxes Packing): Box Pop & Bounce */
+@keyframes oxyMenuMasterSkuPop {
+  0%   { transform: scale(1) rotate(0deg); }
+  30%  { transform: scale(1.3) rotate(-10deg) translateY(-3px); }
+  65%  { transform: scale(1.18) rotate(8deg) translateY(-1px); }
+  100% { transform: scale(1.24) rotate(0deg) translateY(-2px); }
+}
+.group:hover .oxy-menu-icon-mastersku {
+  animation: oxyMenuMasterSkuPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  filter: drop-shadow(0 3px 6px rgba(245, 158, 11, 0.5));
+}
+
+/* 19. Input Schedule Inbound (Calendar Plus): Calendar Flip & Pop */
+@keyframes oxyMenuSchedulePlus {
+  0%   { transform: scale(1) rotate(0deg); }
+  35%  { transform: scale(1.28) rotate(-8deg) translateY(-3px); }
+  70%  { transform: scale(1.2) rotate(6deg) translateY(-1px); }
+  100% { transform: scale(1.24) rotate(0deg) translateY(-2px); }
+}
+.group:hover .oxy-menu-icon-inputschedule {
+  animation: oxyMenuSchedulePlus 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  filter: drop-shadow(0 3px 6px rgba(16, 185, 129, 0.5));
+}
+
+/* 20. Monitoring Schedule Inbound (Calendar Days): Calendar Glow & Wave */
+@keyframes oxyMenuScheduleCalendar {
+  0%   { transform: scale(1) translateY(0); }
+  30%  { transform: scale(1.28) translateY(-3px) rotate(6deg); }
+  65%  { transform: scale(1.18) translateY(-1px) rotate(-5deg); }
+  100% { transform: scale(1.24) translateY(-2px) rotate(0deg); }
+}
+.group:hover .oxy-menu-icon-monitorschedule {
+  animation: oxyMenuScheduleCalendar 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  filter: drop-shadow(0 3px 6px rgba(2, 132, 199, 0.5));
+}
+
+/* 21. Monitoring Inbound (Chart Line): Pulse & Rise */
+@keyframes oxyMenuMonitorLine {
+  0%   { transform: scale(1) translateY(0); }
+  25%  { transform: scale(1.3) translateY(-3px) rotate(-6deg); }
+  50%  { transform: scale(1.2) translateY(-2px) rotate(4deg); }
+  75%  { transform: scale(1.26) translateY(-3px) rotate(-2deg); }
+  100% { transform: scale(1.22) translateY(-2px) rotate(0deg); }
+}
+.group:hover .oxy-menu-icon-monitor {
+  animation: oxyMenuMonitorLine 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  filter: drop-shadow(0 3px 6px rgba(37, 99, 235, 0.5));
+}
+
+/* ==========================================================================
+   DRAG & DROP SCHEDULE CALENDAR CARDS (INTERACTIVE RE-SCHEDULING)
+   ========================================================================== */
+.schedule-draggable-card {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-drag: element;
+  transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+}
+
+.schedule-draggable-card:active {
+  cursor: grabbing;
+}
+
+.schedule-draggable-card.is-dragging {
+  opacity: 0.35 !important;
+  transform: scale(0.95) rotate(-1.5deg) !important;
+  box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.28) !important;
+  border: 2px dashed #0077d8 !important;
+  pointer-events: none;
+}
+
+.schedule-drop-col {
+  transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.15s ease;
+}
+
+.schedule-drop-col.drag-over {
+  border-color: #0077d8 !important;
+  background-color: rgba(238, 246, 255, 0.95) !important;
+  box-shadow: 0 0 0 3px rgba(0, 119, 216, 0.4), 0 10px 25px -5px rgba(0, 119, 216, 0.25) !important;
+  transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   ANIMASI INTERAKTIF JADWAL INBOUND (DAILY, WEEKLY, MONTHLY)
+   ========================================================================== */
+/* Kartu Jadwal Harian (Daily) */
+.schedule-interactive-card {
+  border-radius: 0.75rem; /* 12px - sedikit lebih flat, tidak bulet chamfer */
+  padding: 14px 16px; /* Memberi jarak rapi antara border ke tulisan */
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.22s ease,
+              background-color 0.22s ease;
+  will-change: transform, box-shadow;
+}
+
+.schedule-interactive-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 28px -6px rgba(29, 35, 110, 0.15), 0 6px 12px -2px rgba(0, 119, 216, 0.1);
+  border-color: #0077d8 !important;
+}
+
+.schedule-interactive-card:active {
+  transform: translateY(-1px) scale(0.985);
+  transition-duration: 0.08s;
+}
+
+/* Kolom Kalender Mingguan (Weekly) */
+.schedule-weekly-column {
+  border-radius: 0.75rem; /* 12px */
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.schedule-weekly-column:hover {
+  box-shadow: 0 10px 25px -4px rgba(29, 35, 110, 0.1), 0 4px 10px -2px rgba(0, 119, 216, 0.06);
+}
+
+/* Item Card di Kalender Mingguan (Weekly) */
+.schedule-weekly-card {
+  border-radius: 0.5rem; /* 8px - sedikit lebih flat */
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.2s ease,
+              background-color 0.18s ease;
+  will-change: transform, box-shadow;
+}
+
+.schedule-weekly-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px -3px rgba(29, 35, 110, 0.14), 0 3px 8px -1px rgba(0, 119, 216, 0.08);
+  border-color: #0077d8 !important;
+}
+
+.schedule-weekly-card:active {
+  transform: translateY(0) scale(0.975);
+}
+
+/* Sel Tanggal Kalender Bulanan (Monthly) */
+.schedule-month-cell {
+  border-radius: 0.75rem; /* 12px */
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.22s ease,
+              border-color 0.22s ease;
+}
+
+.schedule-month-cell:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -4px rgba(29, 35, 110, 0.12), 0 4px 8px -2px rgba(0, 119, 216, 0.06);
+  border-color: #0077d8 !important;
+  z-index: 10;
+}
+
+/* Item Pill di Kalender Bulanan (Monthly) */
+.schedule-month-pill {
+  border-radius: 0.375rem; /* 6px - rapi dan compact */
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.18s ease,
+              border-color 0.18s ease,
+              background-color 0.15s ease;
+  will-change: transform, box-shadow;
+}
+
+.schedule-month-pill:hover {
+  transform: translateY(-1.5px) scale(1.02);
+  box-shadow: 0 5px 12px -2px rgba(29, 35, 110, 0.15);
+  border-color: #0077d8 !important;
+}
+
+.schedule-month-pill:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* ==========================================================================
+   MOBILE VIEW ENHANCEMENT ACROSS ALL MENUS (< 640px)
+   Proporsional, Interaktif, Sentuhan Ergonomis, & Zero Bandwidth Overhead
+   ========================================================================== */
+@media (max-width: 640px) {
+  /* 1. Global Touch Ergonomics & Viewport Spacing */
+  #mainAppContent {
+    padding-left: 0.65rem !important;
+    padding-right: 0.65rem !important;
+    padding-top: 0.5rem !important;
+  }
+
+  /* Cegah double-tap zoom delay pada tombol & form input */
+  button, 
+  select, 
+  input, 
+  a, 
+  .oxy-interactive-card,
+  .oxy-welcome-quick-card {
+    touch-action: manipulation;
+  }
+
+  /* Micro-tactile feedback saat disentuh pada layar sentuh */
+  .oxy-interactive-card:active {
+    transform: scale(0.985);
+  }
+
+  /* 2. Form Controls & Touch Targets */
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  input[type="password"],
+  select {
+    font-size: 13.5px !important;
+    min-height: 40px !important;
+  }
+
+  /* 3. Welcome Screen (Beranda) Quick Links di Layar Smartphone */
+  .oxy-welcome-quick-card {
+    border-radius: 0.75rem !important;
+    background: #ffffff !important;
+  }
+  .oxy-welcome-quick-card:active {
+    transform: scale(0.97);
+    background: #ffffff !important;
+  }
+
+  /* 4. Antrian Aktif Inbound & Proses Bongkar Kartu Mobile */
+  .oxy-interactive-card {
+    padding: 0.85rem !important;
+    border-radius: 1rem !important;
+  }
+
+  /* Tombol aksi dalam kartu armada agar proporsional dan mudah ditekan ibu jari */
+  .oxy-interactive-card button {
+    min-height: 38px;
+    font-size: 11px !important;
+  }
+
+  /* 5-slot tahap dokumentasi di kartu Proses Bongkar agar pas di layar kecil */
+  .oxy-interactive-card .grid-cols-5 {
+    gap: 0.2rem !important;
+  }
+  .oxy-interactive-card .grid-cols-5 > span {
+    font-size: 8px !important;
+    padding: 0.25rem 0.1rem !important;
+  }
+
+  /* 5. Tabel Responsif dengan Indikator Scroll & Sticky Header (Monitoring, BA, Master SKU) */
+  .oxy-table-scroll-wrap {
+    position: relative;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 0.875rem;
+  }
+
+  /* Penyesuaian ukuran teks & padding cell tabel di mobile */
+  table th {
+    padding: 0.5rem 0.65rem !important;
+    font-size: 10px !important;
+  }
+  table td {
+    padding: 0.45rem 0.65rem !important;
+    font-size: 11px !important;
+  }
+
+  /* 6. Modal Dialog Responsif di Mobile (Upload PDF, Photo Preview, FU Seller, Edit Data) */
+  .oxy-modal-dialog {
+    max-height: 92vh !important;
+    margin-left: 0.5rem !important;
+    margin-right: 0.5rem !important;
+    border-radius: 1.25rem !important;
+  }
+
+  /* Header modal & footer aksi sticky pada layar kecil */
+  .oxy-modal-dialog-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .oxy-modal-dialog-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 30;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(8px);
+  }
+
+  /* 7. Schedule Inbound Kalender di Mobile */
+  .schedule-daily-card {
+    padding: 0.75rem !important;
+    border-radius: 0.875rem !important;
+  }
+  .schedule-daily-card:active {
+    transform: scale(0.985);
+  }
+
+  /* 8. Master SKU Gudang di Mobile */
+  #skuCalculatorPanel .grid {
+    gap: 0.5rem !important;
+  }
+
+  /* 9. Notifikasi Toast & Alert Mobile */
+  .oxy-mobile-notification {
+    left: 0.5rem !important;
+    right: 0.5rem !important;
+    max-width: calc(100vw - 1rem) !important;
+  }
+}
+
+@media (max-width: 420px) {
+  /* Penyesuaian khusus untuk smartphone layar sangat ringkas (320px - 400px) */
+  #mainAppContent {
+    padding-left: 0.45rem !important;
+    padding-right: 0.45rem !important;
+  }
+  .oxy-interactive-card {
+    padding: 0.75rem !important;
+  }
+}
+
+/* ============================================================================
+   OXYGEN COMMERCE SIGNATURE THEME (OPSI 1) — HIGH-INTERACTIVITY SYSTEM
+   Tactile Response, Elevation Springs, Fluid Micro-Interactions & Vitality
+   ============================================================================ */
+
+/* 1. App Section & Main Canvas Background */
+#appSection {
+  background: linear-gradient(180deg, #f4f8fd 0%, #edf4fc 100%);
+}
+
+/* 2. Module Primary Containers & Bento Stat Cards (Desktop & Mobile) */
+#viewInputSecurity > div.bg-white,
+#viewActivePending > div.bg-white,
+#unloadingListContainer,
+#unloadingFormContainer,
+#viewLiveMonitoring > div.bg-white,
+#monitorPieChartCard,
+#monitorBarChartCard,
+#viewRekapBaInbound > div.bg-white,
+#viewAccountManagement > div.bg-white,
+#viewRoleManagement > div.bg-white,
+#viewUserManagement > div.bg-white,
+#viewCloudDb > div.bg-white,
+#viewExportCsv > div.bg-white,
+#viewExportPdf > div.bg-white,
+#viewDeleteData > div.bg-white,
+#viewMasterSku > div.bg-white,
+#scheduleCalendarSection,
+#scheduleTableSection {
+  border-color: #d0e2f5 !important;
+  box-shadow: 0 10px 28px -12px rgba(29, 35, 110, 0.08), 0 2px 6px -1px rgba(0, 119, 216, 0.04);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+/* 3. Sticky Filter Panels & Sub-Toolbars Across All Modules */
+#unloadingSearchFilter,
+#monitorSearchFilter,
+#baSearchFilter,
+#pdfSearchFilter,
+#deleteSearchFilter,
+#masterskuSearchFilter,
+#exportFilterPanel,
+.compact-filter-panel {
+  border-color: #d0e2f5 !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(244, 248, 253, 0.96) 100%) !important;
+  box-shadow: 0 6px 20px -10px rgba(29, 35, 110, 0.09);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+/* 4. Form Inputs, Selects & Textareas Inside All Modules & Modals — Floating Focus Glow */
+#appSection input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([readonly]),
+#appSection select,
+#appSection textarea,
+.oxy-modal-backdrop input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([readonly]),
+.oxy-modal-backdrop select,
+.oxy-modal-backdrop textarea {
+  border-color: #d0e2f5;
+  background-color: #ffffff;
+  transition: border-color 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s ease, background-color 0.2s ease;
+}
+
+#appSection input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([readonly]):hover,
+#appSection select:hover,
+#appSection textarea:hover,
+.oxy-modal-backdrop input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([readonly]):hover,
+.oxy-modal-backdrop select:hover,
+.oxy-modal-backdrop textarea:hover {
+  border-color: #bae6fd;
+}
+
+#appSection input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([readonly]):focus,
+#appSection select:focus,
+#appSection textarea:focus,
+.oxy-modal-backdrop input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([readonly]):focus,
+.oxy-modal-backdrop select:focus,
+.oxy-modal-backdrop textarea:focus {
+  border-color: #0077d8 !important;
+  background-color: #ffffff !important;
+  box-shadow: 0 0 0 3.5px rgba(0, 119, 216, 0.18), 0 4px 14px -3px rgba(0, 119, 216, 0.15) !important;
+  transform: translateY(-1px);
+  outline: none !important;
+}
+
+/* 5. Module Table Headers & High-Contrast Row Hover Feedback */
+#monitorTableSection thead,
+#viewRekapBaInbound table thead,
+#viewExportPdf #pdfInboundTableContainer table thead,
+#viewMasterSku table thead,
+#scheduleTableSection table thead {
+  background: linear-gradient(90deg, #141952 0%, #1d236e 55%, #0077d8 100%) !important;
+  color: #ffffff !important;
+}
+
+#appSection table tbody tr,
+.oxy-modal-dialog table tbody tr {
+  transition: background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease;
+}
+
+#appSection table tbody tr:hover,
+.oxy-modal-dialog table tbody tr:hover {
+  background-color: #f0f7ff !important;
+  box-shadow: inset 3.5px 0 0 #0077d8;
+}
+
+/* 6. Dynamic Spring Elevation for Interactive Cards (Beranda & Queues) */
+.oxy-welcome-quick-card {
+  position: relative;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #d0e2f5;
+  box-shadow: 0 2px 8px -2px rgba(11, 28, 48, 0.06);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+}
+
+.oxy-welcome-quick-card:hover {
+  transform: translateY(-4px);
+  background: #ffffff;
+  border-color: #0077d8 !important;
+  box-shadow: 0 18px 36px -8px rgba(0, 119, 216, 0.22), 0 4px 12px -2px rgba(20, 25, 82, 0.08) !important;
+}
+
+.oxy-welcome-quick-card:hover .oxy-card-icon-box {
+  transform: scale(1.12) rotate(3deg);
+  background: linear-gradient(135deg, #1d236e 0%, #0077d8 100%) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 8px 18px -4px rgba(0, 119, 216, 0.42);
+}
+
+.oxy-welcome-quick-card:hover .oxy-card-arrow {
+  transform: translateX(6px);
+  color: #0077d8 !important;
+}
+
+.oxy-welcome-quick-card:active {
+  transform: translateY(-1px) scale(0.985);
+  box-shadow: 0 6px 16px -4px rgba(0, 119, 216, 0.2) !important;
+}
+
+/* 7. Interactive Queue, Unloading & Schedule Cards (Dynamic JS Rendered) */
+.oxy-interactive-card {
+  border-color: #d0e2f5;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease;
+}
+
+.oxy-interactive-card:hover {
+  transform: translateY(-3.5px);
+  border-color: #0077d8 !important;
+  box-shadow: 0 16px 32px -10px rgba(0, 119, 216, 0.2), 0 4px 12px -2px rgba(29, 35, 110, 0.08);
+}
+
+.oxy-interactive-card:active {
+  transform: translateY(-1px) scale(0.985);
+}
+
+/* 8. Bento Stat Cards on Beranda (Desktop & Mobile) */
+.oxy-stat-bento-card {
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease, border-color 0.2s ease;
+}
+
+.oxy-stat-bento-card:hover {
+  transform: translateY(-2.5px);
+  border-color: #0077d8 !important;
+  box-shadow: 0 10px 22px -6px rgba(0, 119, 216, 0.2);
+}
+
+.oxy-stat-bento-card:active {
+  transform: scale(0.975);
+}
+
+/* 9. Buttons Interactive Tactile Touch Feedback */
+#appSection button,
+.oxy-modal-dialog button {
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1), filter 0.18s ease, background-color 0.18s ease;
+}
+
+#appSection button:hover:not(:disabled),
+.oxy-modal-dialog button:hover:not(:disabled) {
+  filter: brightness(1.03);
+}
+
+#appSection button:active:not(:disabled),
+.oxy-modal-dialog button:active:not(:disabled) {
+  transform: scale(0.975) translateY(1px);
+}
+
+/* Tombol Aksi Utama (Gradient Indigo - Cerulean) */
+.bg-gradient-to-r:not(:disabled):hover {
+  box-shadow: 0 8px 22px -4px rgba(0, 119, 216, 0.36);
+}
+
+/* 10. Multi-Tab Workspace Pills on Header */
+#desktopMultiTabBar button,
+#desktopHomeTabPill {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+#desktopMultiTabBar button:hover,
+#desktopHomeTabPill:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 14px -3px rgba(0, 119, 216, 0.18);
+}
+
+#desktopMultiTabBar button:active,
+#desktopHomeTabPill:active {
+  transform: translateY(0) scale(0.97);
+}
+
+/* 11. Modal Dialogs Sleek Entrada & Backdrop Interactivity */
+@keyframes oxyModalIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.95) translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.oxy-modal-dialog {
+  border-color: #d0e2f5 !important;
+  box-shadow: 0 24px 56px -12px rgba(20, 25, 82, 0.32), 0 0 1px 1px rgba(0, 119, 216, 0.12) !important;
+  animation: oxyModalIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* 12. Real-Time Radar Pulse for Live Status Badges & Counters */
+@keyframes oxy-pulse-radar {
+  0% {
+    box-shadow: 0 0 0 0 rgba(0, 119, 216, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(0, 119, 216, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(0, 119, 216, 0);
+  }
+}
+
+.pulse-dot,
+.animate-ping {
+  animation: oxy-pulse-radar 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite !important;
+}
+
+/* 13. Interactive Status Badges Hover Lift */
+#sideActiveCount,
+#badgeUnloadingListCount,
+#monitorTableCountBadge,
+#baInboundCountBadge,
+#homeDesktopActiveModuleCount,
+#unloadingFilterActiveBadge {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+}
+
+#sideActiveCount:hover,
+#badgeUnloadingListCount:hover,
+#monitorTableCountBadge:hover,
+#baInboundCountBadge:hover,
+#homeDesktopActiveModuleCount:hover,
+#unloadingFilterActiveBadge:hover {
+  transform: scale(1.05);
+  box-shadow: 0 3px 10px -1px rgba(0, 119, 216, 0.25);
+}
+
+/* 14. Responsive Fullscreen Height & Layout for Inbound Queue & Unloading Containers on Desktop */
+@media (min-width: 1024px) {
+  #viewActivePending:not(.hidden),
+  #viewProsesBongkar:not(.hidden) {
+    height: calc(100vh - 145px);
+    min-height: calc(100vh - 145px);
+    display: flex !important;
+    flex-direction: column;
+  }
+
+  #viewActivePending:not(.hidden) > div.bg-white,
+  #viewProsesBongkar:not(.hidden) #unloadingListContainer {
+    height: 100%;
+    min-height: 100%;
+    display: flex !important;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  #viewActivePending:not(.hidden) #sidePendingList,
+  #viewProsesBongkar:not(.hidden) #unloadingQueueList {
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  #viewActivePending:not(.hidden) #sidePendingList:has(.col-span-full),
+  #viewProsesBongkar:not(.hidden) #unloadingQueueList:has(.col-span-full) {
+    display: flex !important;
+    flex-direction: column;
+    height: 100% !important;
+    flex: 1 1 0% !important;
+    overflow: hidden !important;
+  }
+
+  #viewActivePending:not(.hidden) #sidePendingList > .col-span-full,
+  #viewProsesBongkar:not(.hidden) #unloadingQueueList > .col-span-full {
+    flex: 1 1 0% !important;
+    height: 100% !important;
+    width: 100% !important;
+    min-height: 420px !important;
+  }
+
+  /* 15. Desktop Only: Sembunyikan Menu Input Antrian Inbound di Sidebar & Tampilkan sebagai Pop-up Modal */
+  #appSidebar #tabBtnInput,
+  button#tabBtnInput {
+    display: none !important;
+  }
+
+  #mainAppContent:has(#viewInputSecurity:not(.hidden)),
+  body.oxy-inbound-modal-open #mainAppContent {
+    z-index: 80 !important;
+  }
+
+  #viewInputSecurity:not(.hidden) {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 95 !important;
+    max-width: none !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    margin: 0 !important;
+    padding: 1.25rem !important;
+    background-color: rgba(11, 28, 48, 0.62) !important;
+    backdrop-filter: blur(4px) !important;
+    -webkit-backdrop-filter: blur(4px) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow-y: auto !important;
+  }
+
+  #viewInputSecurity:not(.hidden) > div {
+    width: 100% !important;
+    max-width: 48rem !important;
+    max-height: 92vh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    box-shadow: 0 25px 50px -12px rgba(11, 28, 48, 0.38) !important;
+    animation: oxyModalIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+
+  #viewInputSecurity:not(.hidden) #formSecurityInbound {
+    overflow-y: auto !important;
+    flex: 1 1 auto !important;
+  }
+}
+
+@media (max-width: 1023.98px) {
+  #btnOpenInboundInputDesktop,
+  #btnCloseInboundModalTop,
+  #btnCancelInboundModalBottom {
+    display: none !important;
+  }
+
+  /* Ruang aman di bawah untuk Persistent Mobile Bottom Navigation Bar */
+  #mainAppContent {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Pastikan area footer profil sidebar selalu tampil pada mobile drawer */
+  #appSidebar #sidebarFooterWrap.sidebar-expanded-only {
+    display: block !important;
+  }
+
+  /* Drawer Sidebar Mobile hanya menampilkan Beranda, Monitoring Inbound, Input Antrian, Antrian Aktif, Proses Bongkar, Schedule Inbound, & Profil Saya (sesuai izin Role Management) */
+  #tabBtnCreatePo,
+  #tabBtnFeedbackInbound,
+  #tabBtnBaInbound,
+  #sidebarAnalysisSectionHeader,
+  #sidebarWarehouseSetupGroup,
+  #sidebarUtilitasGroup,
+  #sidebarSuperuserGroup {
+    display: none !important;
+  }
+
+  /* Cegah horizontal overflow pada grid & input di mobile */
+  .grid > * {
+    min-width: 0;
+  }
+
+  /* Android 14 Mobile-First: target sentuh minimum 44px & font >= 14px pada form Gate-In/Out */
+  #viewInputSecurity input:not([type="hidden"]),
+  #viewInputSecurity select,
+  #viewInputSecurity button[type="submit"],
+  #viewInputSecurity #btnRetryGateUploadQueue {
+    min-height: 44px !important;
+    font-size: 14px !important;
+  }
+}
+
+/* ==========================================================================
+   MOBILE COMPACT MONITORING INBOUND & NAVIGATION POLISH (< 640px ONLY)
+   Desktop (>= 640px / >= 1024px) tidak terpengaruh sama sekali.
+   ========================================================================== */
+@media (max-width: 639.98px) {
+  /* KPI Summary 4-Kolom Super Compact di Mobile */
+  #monitorMetricsSection {
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  #monitorMetricsSection > div:first-child {
+    display: none !important;
+  }
+  #monitorMetricsSection > div.grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 0.375rem !important;
+  }
+  #monitorMetricsSection > div.grid > div {
+    padding: 0.45rem 0.5rem !important;
+    border-radius: 0.75rem !important;
+    border-left-width: 1px !important;
+    border-top-width: 2.5px !important;
+    border-top-color: #1d236e !important;
+    background: #ffffff !important;
+    gap: 0.25rem !important;
+  }
+  #monitorMetricsSection > div.grid > div:nth-child(2) { border-top-color: #0077d8 !important; }
+  #monitorMetricsSection > div.grid > div:nth-child(3) { border-top-color: #10b981 !important; }
+  #monitorMetricsSection > div.grid > div:nth-child(4) { border-top-color: #f59e0b !important; }
+  #monitorMetricsSection .oxy-metric-icon {
+    display: none !important;
+  }
+  #monitorMetricsSection > div.grid > div > div:first-child > div:first-child {
+    font-size: 9.5px !important;
+    line-height: 12px !important;
+    text-transform: none !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  #monitorMetricsSection #metricTotalToday,
+  #monitorMetricsSection #metricActive,
+  #monitorMetricsSection #metricFinished,
+  #monitorMetricsSection #metricRejected {
+    font-size: 1.125rem !important;
+    line-height: 1.25 !important;
+    margin-top: 0.1rem !important;
+    font-variant-numeric: tabular-nums;
+  }
+  #monitorMetricsSection > div.grid > div > div:first-child > div:last-child {
+    display: none !important;
+  }
+
+  /* 4 Kartu SLA 2x2 Ultra-Compact di Mobile */
+  #monitorSlaBreakdownSection {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.375rem !important;
+  }
+  #monitorSlaBreakdownSection > div {
+    padding: 0.5rem 0.6rem !important;
+    border-radius: 0.75rem !important;
+  }
+  #monitorSlaBreakdownSection .oxy-metric-icon,
+  #monitorSlaBreakdownSection > div > div:last-child {
+    display: none !important;
+  }
+  #monitorSlaBreakdownSection > div > div:first-child > span {
+    font-size: 10px !important;
+    letter-spacing: 0 !important;
+  }
+  #monitorSlaBreakdownSection .grid.grid-cols-2 {
+    margin-top: 0.25rem !important;
+    margin-bottom: 0 !important;
+    gap: 0.25rem !important;
+  }
+  #monitorSlaBreakdownSection .grid.grid-cols-2 > div {
+    padding: 0.25rem 0.35rem !important;
+    border-radius: 0.5rem !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+  }
+  #monitorSlaBreakdownSection .grid.grid-cols-2 > div > div:first-child {
+    font-size: 8.5px !important;
+    line-height: 10.5px !important;
+    overflow-wrap: break-word !important;
+  }
+  #monitorSlaBreakdownSection .grid.grid-cols-2 > div > div:last-child {
+    font-size: 0.95rem !important;
+    line-height: 1.2 !important;
+  }
+
+  /* Segmented Tab Bar Mobile Monitoring */
+  #monitorMobileTabBar {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    scroll-behavior: smooth;
+  }
+  #monitorMobileTabBar::-webkit-scrollbar {
+    display: none;
+  }
+  #monitorMobileTabBar .monitor-mobile-tabs {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: max-content;
+    width: 100%;
+  }
+  #monitorMobileTabBar .oxy-mobile-kpi-tab,
+  #monitorMobileTabBar .monitor-mobile-tab {
+    flex: 1 0 auto;
+    min-height: 36px;
+    padding: 0.375rem 0.625rem !important;
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    border-bottom: 0 !important;
+    margin-bottom: 0 !important;
+    border-radius: 0.5rem !important;
+    color: #434654;
+  }
+  #monitorMobileTabBar .oxy-mobile-kpi-tab.hidden,
+  #monitorMobileTabBar .monitor-mobile-tab.hidden {
+    display: none !important;
+  }
+  #monitorMobileTabBar .oxy-mobile-kpi-tab-active {
+    background: #1d236e !important;
+    color: #ffffff !important;
+    border-bottom: 0 !important;
+    box-shadow: 0 2px 6px -1px rgba(29, 35, 110, 0.24);
+  }
+  #monitorMobileTabBar .oxy-mobile-kpi-tab-active [id^="mobTabBadge_"] {
+    background: rgba(255, 255, 255, 0.22) !important;
+    color: #ffffff !important;
+  }
+
+  /* Compact jarak antar blok di Monitoring Inbound */
+  #viewLiveMonitoring {
+    gap: 0.625rem !important;
+  }
+  #viewLiveMonitoring > * + * {
+    margin-top: 0.625rem !important;
+  }
+  #monitorChartsWrapper {
+    gap: 0.625rem !important;
+  }
+  #monitorPieChartCard,
+  #monitorBarChartCard,
+  #monitorLiveTickerSection {
+    padding: 0.75rem !important;
+    border-radius: 0.875rem !important;
+  }
+  #monitorTableSection > div:first-child {
+    padding: 0.6rem 0.75rem !important;
+  }
+}
+
+/* ==========================================================================
+   FLOATING SPEAKER GATE-IN CONTROL (Desktop >= 1024px vs Mobile < 1024px)
+   Desktop tetap bottom:24px; Mobile dinaikkan di atas #mobileBottomNav (64px)
+   dan berada di bawah bottom nav (z-[38]) serta di atas konten (z-10).
+   ========================================================================== */
+.oxy-speaker-control {
+  position: fixed;
+  right: 14px;
+  bottom: 24px;
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+@media (max-width: 1023.98px) {
+  .oxy-speaker-control {
+    right: 10px;
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 10px);
+    z-index: 35;
+    max-width: calc(100vw - 20px);
+  }
+
+  /* Bila Form Input Antrian Inbound terbuka dan memiliki sticky submit bar di bottom-16, naikkan tombol Suara agar tidak tumpang tindih */
+  body:has(#viewInputSecurity:not(.hidden)) .oxy-speaker-control {
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 64px);
+  }
+
+  .oxy-speaker-control .oxy-speaker-btn {
+    padding: 4px 8px;
+    font-size: 9.5px;
+    line-height: 1.2;
+    border-radius: 9999px;
+    gap: 4px;
+  }
+}
+
+/* ==========================================================================
+   MOBILE COMPACT FORM INPUT ANTRIAN INBOUND (< 640px ONLY)
+   Desktop (>= 640px / >= 1024px) tetap 100% seperti semula.
+   ========================================================================== */
+@media (max-width: 639.98px) {
+  #formSecurityInbound input[type="text"],
+  #formSecurityInbound input[type="tel"],
+  #formSecurityInbound select {
+    min-height: 36px !important;
+    height: 37px;
+    padding-top: 0.4rem;
+    padding-bottom: 0.4rem;
+    font-size: 13px !important;
+    line-height: 1.25;
+  }
+
+  #formSecurityInbound #photoTimestampBadge {
+    font-size: 10px !important;
+    padding: 0.2rem 0.5rem !important;
+    align-self: auto !important;
+  }
+}
+
+/* ==========================================================================
+   MOBILE COMPACT POPUP 1: FORM INPUT JADWAL INBOUND (< 640px ONLY)
+   Desktop (>= 640px) tetap 100% utuh; scoped di #scheduleInputModal & #formInputScheduleInbound.
+   ========================================================================== */
+@media (max-width: 639.98px) {
+  #scheduleInputModal #inputScheduleUser {
+    min-height: 22px !important;
+    height: 22px !important;
+    padding: 0 !important;
+    font-size: 11.5px !important;
+    line-height: 1.25 !important;
+    box-shadow: none !important;
+  }
+
+  #formInputScheduleInbound input:not([type="hidden"]):not(#inputScheduleUser),
+  #formInputScheduleInbound select {
+    min-height: 36px !important;
+    height: 37px;
+    padding-top: 0.375rem;
+    padding-bottom: 0.375rem;
+    font-size: 13px !important;
+    line-height: 1.25;
+    scroll-margin-bottom: 14rem;
+  }
+
+  #formInputScheduleInbound textarea {
+    min-height: 44px !important;
+    padding-top: 0.28rem;
+    padding-bottom: 0.28rem;
+    font-size: 13px !important;
+    line-height: 1.25;
+    scroll-margin-bottom: 14rem;
+  }
+}
+
+/* ==========================================================================
+   MOBILE COMPACT POPUP 2: TEMPLATE PO / CREATE PO (< 640px ONLY)
+   Desktop (>= 640px) tetap 100% utuh; scoped di #formCreatePoModal.
+   ========================================================================== */
+@media (max-width: 639.98px) {
+  #formCreatePoModal input:not([type="hidden"]):not([type="file"]):not([readonly]),
+  #formCreatePoModal select {
+    min-height: 36px !important;
+    height: 37px;
+    padding-top: 0.375rem;
+    padding-bottom: 0.375rem;
+    font-size: 13px !important;
+    line-height: 1.25;
+    scroll-margin-bottom: 14rem;
+  }
+
+  #formCreatePoModal input[readonly] {
+    min-height: 36px !important;
+    height: 37px;
+    font-size: 12px !important;
+  }
+
+  #formCreatePoModal #createPoManualExpDateInput {
+    padding-left: 0.375rem;
+    padding-right: 0.375rem;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  #formCreatePoModal #createPoManualExpDateInput::-webkit-calendar-picker-indicator {
+    margin-left: 0;
+    padding: 0;
+  }
+}
+

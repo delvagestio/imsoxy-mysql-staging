@@ -6374,27 +6374,40 @@
 
         <!-- Panel Kanan (70%): Ruang Chat & Header Tiket Aktif -->
         <div class="flex-1 flex flex-col min-h-0 bg-[#f1f5f9]">
-          <!-- Header Tiket Aktif -->
-          <div id="feedbackActiveTicketHeader" class="px-4 py-3 bg-white border-b border-[#d0e2f5] shrink-0"></div>
+          <!-- Header Tiket Aktif (Sticky) -->
+          <div id="feedbackActiveTicketHeader" class="sticky top-0 z-10 px-4 py-3 bg-white border-b border-[#d0e2f5] shrink-0 shadow-2xs"></div>
 
           <!-- Area Bubble Chat Dinamis -->
           <div id="feedbackChatMessagesContainer" class="flex-1 px-4 py-3.5 overflow-y-auto space-y-2.5 custom-scrollbar"></div>
+
+          <!-- Pemberitahuan Tiket Ditutup / Terkunci (Revisi 4) -->
+          <div id="feedbackChatLockedBanner" class="hidden px-4 py-2.5 bg-amber-50 border-t border-amber-300 text-amber-950 shrink-0">
+            <div class="flex items-start gap-2.5">
+              <div class="w-7 h-7 rounded-lg bg-amber-100 border border-amber-300 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-lock text-xs"></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div id="feedbackChatLockedTitle" class="font-extrabold text-xs text-amber-950">Tiket sudah ditutup &mdash; balasan tidak dapat dikirim</div>
+                <div id="feedbackChatLockedMeta" class="text-[11px] text-amber-800 mt-0.5">Riwayat percakapan dan lampiran lama tetap dapat dibaca.</div>
+              </div>
+            </div>
+          </div>
 
           <!-- Input Bar Bawah -->
           <form id="feedbackChatInputForm" onsubmit="handleSendFeedbackChatMessage(event)" class="px-4 py-3 bg-white border-t border-[#d0e2f5] space-y-2 shrink-0">
             <div id="feedbackChatPhotoPreviewWrap" class="hidden flex items-center gap-2 overflow-x-auto pb-1"></div>
             <div class="flex items-end gap-2">
-              <label class="w-10 h-10 rounded-xl bg-[#f1f5f9] hover:bg-[#e0f2fe] text-slate-600 hover:text-[#1d236e] border border-[#d0e2f5] font-bold text-xs transition flex items-center justify-center cursor-pointer shrink-0 m-0"
+              <label id="feedbackChatPhotoLabel" class="w-10 h-10 rounded-xl bg-[#f1f5f9] hover:bg-[#e0f2fe] text-slate-600 hover:text-[#1d236e] border border-[#d0e2f5] font-bold text-xs transition flex items-center justify-center cursor-pointer shrink-0 m-0"
                 title="Lampirkan Foto Bukti">
                 <i class="fa-solid fa-camera text-sm"></i>
-                <input type="file" accept="image/*" multiple onchange="handleFeedbackChatPhotoSelected(event)" class="hidden">
+                <input id="feedbackChatPhotoInput" type="file" accept="image/*" multiple onchange="handleFeedbackChatPhotoSelected(event)" class="hidden">
               </label>
               <textarea id="feedbackChatMessageInput" rows="1"
                 placeholder="Ketik pesan diskusi atau keputusan penanganan kendala..."
                 oninput="this.style.height='auto'; this.style.height=Math.min(this.scrollHeight, 110)+'px';"
                 onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); handleSendFeedbackChatMessage(event);}"
                 class="flex-1 px-3.5 py-2.5 rounded-xl border border-[#d0e2f5] bg-[#f8fafc] focus:bg-white text-xs font-medium text-slate-800 outline-none focus:ring-2 focus:ring-[#0077d8]/25 focus:border-[#0077d8] resize-none leading-snug max-h-[110px] overflow-y-auto"></textarea>
-              <button type="submit"
+              <button id="feedbackChatSubmitBtn" type="submit"
                 class="h-10 px-4 rounded-xl bg-[#0077d8] hover:bg-[#1d236e] text-white font-extrabold text-xs transition flex items-center gap-1.5 cursor-pointer shrink-0 shadow-xs">
                 <i class="fa-solid fa-paper-plane"></i>
                 <span>Kirim</span>
@@ -6985,15 +6998,15 @@
   </footer>
 
   <!-- SCRIPT MODULAR APLIKASI (v1.5.7 MySQL Edition) -->
-  <script src="/core.js?v=1.5.7-mob6&r=2"></script>
-  <script src="/queue-seq.js?v=1.5.7-mob6&r=2"></script>
-  <script src="/db.js?v=1.5.7-mob6&r=2"></script>
-  <script src="/auth.js?v=1.5.7-mob6&r=2"></script>
-  <script src="/ops.js?v=1.5.7-mob6&r=2"></script>
-  <script src="/monitor.js?v=1.5.7-mob6&r=2"></script>
-  <script src="/export.js?v=1.5.7-mob6&r=2"></script>
-  <script src="/master-sku.js?v=1.5.7-mob6&r=2"></script>
-  <script src="/schedule-inbound.js?v=1.5.7-mob6&r=2"></script>
+  <script src="/core.js?v=1.5.7-mob6&r=3"></script>
+  <script src="/queue-seq.js?v=1.5.7-mob6&r=3"></script>
+  <script src="/db.js?v=1.5.7-mob6&r=3"></script>
+  <script src="/auth.js?v=1.5.7-mob6&r=3"></script>
+  <script src="/ops.js?v=1.5.7-mob6&r=3"></script>
+  <script src="/monitor.js?v=1.5.7-mob6&r=3"></script>
+  <script src="/export.js?v=1.5.7-mob6&r=3"></script>
+  <script src="/master-sku.js?v=1.5.7-mob6&r=3"></script>
+  <script src="/schedule-inbound.js?v=1.5.7-mob6&r=3"></script>
   <script src="/speaker-alert.js?v=1.5.7-mob1"></script>
 </body>
 </html>
